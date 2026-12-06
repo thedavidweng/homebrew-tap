@@ -1,6 +1,6 @@
 cask "apple-say" do
-  version "1.2.5"
-  sha256 "e5bd59c10dd0023efd31b7cbaca1eeb0b9f9b7181d79c90a6a5843d0390af8a2"
+  version "1.3.0"
+  sha256 "2b6e54d5fa6c011b7168104d30dc6d09704a74fcff49d38cf97a8280388cc246"
 
   url "https://github.com/thedavidweng/apple-say/releases/download/v#{version}/Apple-Say.dmg"
   name "Apple Say"
