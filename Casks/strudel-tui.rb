@@ -1,9 +1,9 @@
 cask "strudel-tui" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.2.2"
-  sha256 arm:   "c0f0c6384da2b5c57902774d1f124c2bcf3447b4d745f005173bf927f193fd68",
-         intel: "615745de272c63aa5db351c07f53b6290e9f839cc6d3924264903e23756b5b2b"
+  version "0.2.3"
+  sha256 arm:   "497c82d5e32b3dd4a4cc16431727514493ed831c95f3d8763cdc61ad3747721a",
+         intel: "37839befe0d340713edf0c5486c0898cf608316d50412e214219a53bcc031854"
 
   url "https://github.com/thedavidweng/strudel-tui/releases/download/v#{version}/strudel-tui-darwin-#{arch}.tar.gz"
   name "Strudel TUI"
