@@ -1,9 +1,9 @@
 cask "sukiru" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.21.0"
-  sha256 arm:   "57ab43a668331a0e61d93fa07e765b06b8a68cf6db7a4c388060f3aace2fd25c",
-         intel: "c819c5afcc062f811e9d24d0804b702dd3e53ee074c44a94c52399e38c9ea66d"
+  version "1.22.0"
+  sha256 arm:   "7cd24c6904390d4034f10f5afb8f9df08d71de8f0894c67bac6c3642ad180469",
+         intel: "970d7e8c285627745679da551b83f4e7570844f7972842d5407645ec633dc898"
 
   url "https://github.com/thedavidweng/sukiru/releases/download/v#{version}/Sukiru-#{arch}.dmg"
   name "Sukiru"
