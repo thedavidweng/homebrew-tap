@@ -1,6 +1,6 @@
 cask "tg-drive" do
-  version "1.3.2"
-  sha256 "42e32a29a46b2d4ffd54b1e4fbcecda261e96fa2f6f378a950c03badc24b18b9"
+  version "1.3.3"
+  sha256 "a19f2da844397512a84c9ab64b7e43d2e396935d15c583188c773b44b2d47c6a"
 
   url "https://github.com/thedavidweng/tg-drive/releases/download/v#{version}/td_darwin_universal.tar.gz"
   name "tg-drive"
