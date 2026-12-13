@@ -1,11 +1,11 @@
 cask "qualtrics" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.2.5"
-  sha256 arm:          "e5af104c620d5460689efacb66923e6121059ff08b0ee8458122da76788b0cbd",
-         intel:        "e5af104c620d5460689efacb66923e6121059ff08b0ee8458122da76788b0cbd",
-         arm64_linux:  "fd9083604a061954de0f0b2666a810574fc2904f1d604035d4535b40c61133ec",
-         x86_64_linux: "47a757cad0ff975700bada60641e3cda9e39a62698918cfde84171ab948634ba"
+  version "0.2.6"
+  sha256 arm:          "e8282325ff226d6445c7e4f1a1f37411695a88d2805a1b39156337bcd21b6f24",
+         intel:        "e8282325ff226d6445c7e4f1a1f37411695a88d2805a1b39156337bcd21b6f24",
+         arm64_linux:  "2bfbec5dec2b4aad03e8be486d10b9824e2de9f2c3ef8cd6a1c24c9f1cec8f02",
+         x86_64_linux: "7be32fe9bbe5d99c4e188209ff6ce43a3892d8f0616961b659d37c8dc530452f"
 
   on_macos do
     url "https://github.com/thedavidweng/qualtrics-cli/releases/download/v#{version}/qualtrics_darwin_universal.tar.gz"
