@@ -2,11 +2,11 @@ cask "money" do
   arch arm: "arm64", intel: "amd64"
   os macos: "darwin", linux: "linux"
 
-  version "0.4.5"
-  sha256 arm:          "e22a05506fc2160124120f0c1b927fa202c8c63760efd3e6b0bfbe6a51c88a34",
-         intel:        "f14527fcf088e337e313fb5b0211fd67712de94f7ee6c93dc06ba08d25283c5c",
-         arm64_linux:  "48d9303efa34a259d0564989684ce2724ff9793e0323898c9bda19dbc035a4cc",
-         x86_64_linux: "01707029af427855366413bc9f1dc1d2547dd575441ce95020c100e71dccf1bb"
+  version "0.4.6"
+  sha256 arm:          "cbc1664331a89ead69f057e1a87a8a7547a7fe07cf3d2a9e63548061cfaaec58",
+         intel:        "674dfd43919bb4d53344cd94299a6cb331d91c615979a11e47b729d9b7b08d6d",
+         arm64_linux:  "974a6d4001a612d3c58fb61e0a186214d6c17ca67d72eb740cb91fafbe54d1ea",
+         x86_64_linux: "c703612e571d2b7015131b991e31780b26288ae3b8f79fb7cda37de68b788657"
 
   url "https://github.com/thedavidweng/money/releases/download/v#{version}/money_#{version}_#{os}_#{arch}.tar.gz"
   name "money"
