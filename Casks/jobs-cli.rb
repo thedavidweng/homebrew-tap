@@ -1,11 +1,11 @@
 cask "jobs-cli" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "2.1.2"
-  sha256 arm:          "94cecaf172a38cc7a94218b42f1ab9ee454a60a51dca9d4bede6ac61d3b275ec",
-         intel:        "94cecaf172a38cc7a94218b42f1ab9ee454a60a51dca9d4bede6ac61d3b275ec",
-         arm64_linux:  "37e3ea363bd4a4989c0a6fdd85a8582863c2b71ddc9c52e2c9c6b7fbaa9422d9",
-         x86_64_linux: "4effbe92b8beb5430f96ab83a8f39d5cf19438a42ddca584b0039e1653e42a4a"
+  version "2.1.3"
+  sha256 arm:          "0e3200ab98dbc4c3ba24a735cdb46d7711de647baca81311b4108510b359f40a",
+         intel:        "0e3200ab98dbc4c3ba24a735cdb46d7711de647baca81311b4108510b359f40a",
+         arm64_linux:  "75f3e6b0abb396b27938dc4b3d229d09fda2c0a362a0fcafe3043f793d561e8c",
+         x86_64_linux: "27e72b200f2a74348db535c64c26306fdd55d41d01e1cb630bfc71fce77468fe"
 
   on_macos do
     url "https://github.com/thedavidweng/jobs-cli/releases/download/v#{version}/jobs-cli_darwin_universal.tar.gz"
