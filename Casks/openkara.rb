@@ -1,11 +1,11 @@
 cask "openkara" do
-  arch arm: "aarch64", intel: "x64"
+  arch arm: "arm64", intel: "amd64"
 
-  version "0.23.1"
-  sha256 arm:   "f17f93163c37670d52764aed84938f3e90a74937c91216fe541d017935a28595",
-         intel: "878f74b896accf5d776ce66ca3ee07cf9e78f0c8e91e0b5a782e56657cc8e19b"
+  version "0.25.0"
+  sha256 arm:   "a3ca42c6fd14c6882e0f7bed315fc39b8798d6972670e31865c42bd9d90db4de",
+         intel: "8a57f5befa4152478901cb0a5c66dfe4ae71255dc7dfc8d65ed07645aeae39e1"
 
-  url "https://github.com/thedavidweng/OpenKara/releases/download/v#{version}/OpenKara_#{version}_#{arch}.dmg"
+  url "https://github.com/thedavidweng/openkara/releases/download/v#{version}/openkara-#{version}-#{arch}.dmg"
   name "OpenKara"
   desc "Open-source karaoke player"
   homepage "https://github.com/thedavidweng/OpenKara"
