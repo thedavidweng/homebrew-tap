@@ -121,7 +121,7 @@ jobs:
           # behind review while letting an eligible dependency bump merge itself.
           review_decision="$(gh pr view "$PR_URL" --json reviewDecision --jq '
             if (has("reviewDecision") | not) then error("missing reviewDecision")
-            elif .reviewDecision == null then "NO_REVIEW_DECISION"
+            elif .reviewDecision == null or .reviewDecision == "" then "NO_REVIEW_DECISION"
             else .reviewDecision
             end
           ')"
