@@ -119,9 +119,19 @@ jobs:
           # Required-review rules cannot be satisfied by the bot unless the
           # repository allows Actions to approve. Approving here keeps human PRs
           # behind review while letting an eligible dependency bump merge itself.
-          if gh pr view "$PR_URL" --json reviewDecision --jq '.reviewDecision' | grep REVIEW_REQUIRED >/dev/null; then
-            gh pr review "$PR_URL" --approve --body "Automated approval: classified $reason update; CI still gates the merge."
-          fi
+          review_decision="$(gh pr view "$PR_URL" --json reviewDecision --jq '
+            if (has("reviewDecision") | not) then error("missing reviewDecision")
+            elif .reviewDecision == null then "NO_REVIEW_DECISION"
+            else .reviewDecision
+            end
+          ')"
+          case "$review_decision" in
+            REVIEW_REQUIRED)
+              gh pr review "$PR_URL" --approve --body "Automated approval: classified $reason update; CI still gates the merge."
+              ;;
+            APPROVED|CHANGES_REQUESTED|NO_REVIEW_DECISION) ;;
+            *) echo "Unable to verify the contributor review decision." >&2; exit 1 ;;
+          esac
 
           echo "enable auto-merge ($reason): ecosystem=$eco update-type=$ut dependency-type=$dt alert=$alert names=$DEP_NAMES"
           gh pr merge --auto --squash "$PR_URL"
