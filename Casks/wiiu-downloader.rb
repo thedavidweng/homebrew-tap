@@ -1,6 +1,6 @@
 cask "wiiu-downloader" do
-  version "3.2"
-  sha256 "278a201c4e5648049d729a1cfbb0ad75d71d4af6e2b0384454cdd2609919817d"
+  version "3.3"
+  sha256 "938c8f17bb9cb61e469301dbb5014ba20c2d5788e6ab3596aaab93c86c73e6b2"
 
   url "https://github.com/Xpl0itU/WiiUDownloader/releases/download/v#{version}/WiiUDownloader-macOS-Universal.dmg"
   name "WiiUDownloader"
@@ -12,7 +12,7 @@ cask "wiiu-downloader" do
     strategy :github_latest
   end
 
-  depends_on :macos
+  depends_on macos: :ventura
 
   app "WiiUDownloader.app"
 
