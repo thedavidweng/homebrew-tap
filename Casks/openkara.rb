@@ -1,9 +1,9 @@
 cask "openkara" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.28.2"
-  sha256 arm:   "fb950bdd2f09e101c9bb26f779bbb2dc3ccd07bced8fc274710145f56282d533",
-         intel: "0c3439c35ad42425c95bb7db840900205c3fdb937c59f136da0d894ec7fd7928"
+  version "0.29.0"
+  sha256 arm:   "1db03fcb3a97dbcbd7dc22a65eef0a503401792f59ff59c90248a9cb46451bc1",
+         intel: "fce771ba54d115bb23f69c6f0856771a5b9f4d67c1a96fcc2191820c399c0938"
 
   url "https://github.com/thedavidweng/openkara/releases/download/v#{version}/openkara-#{version}-#{arch}.dmg"
   name "OpenKara"
@@ -15,6 +15,7 @@ cask "openkara" do
     strategy :github_latest
   end
 
+  auto_updates true
   depends_on macos: :sonoma
 
   app "OpenKara.app"
