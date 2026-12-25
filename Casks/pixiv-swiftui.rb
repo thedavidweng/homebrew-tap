@@ -1,9 +1,9 @@
 cask "pixiv-swiftui" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.17.1"
-  sha256 arm:   "0d4b2714155b107cea27f59010b55520ff008c69aef9b3cd8aec9e3ba818ae0e",
-         intel: "b73bdcb8cfa94ef839fc0383f85bbe6a1a203cc5c6efe240ec696664f8866009"
+  version "0.17.2"
+  sha256 arm:   "ba9da29c52e9cdc41e816d360361ff475a0395e53cbc26154bba5a8228f53dfc",
+         intel: "dca3cb369e2e2080ecb6c79102350c86a6197994e90e8706896085e8a1c46ac6"
 
   url "https://github.com/Eslzzyl/Pixiv-SwiftUI/releases/download/v#{version}/Pixiv-SwiftUI-#{arch}.dmg"
   name "Pixiv-SwiftUI"
