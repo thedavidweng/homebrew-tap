@@ -1,6 +1,6 @@
 cask "wiiu-downloader" do
-  version "3.4"
-  sha256 "7957f28caff5d69c66024da46e1497ce9dad2e56b461d130fcbb72a73154bfac"
+  version "3.5"
+  sha256 "2397f8edd9d0d594c4780fd35ce4161e01f8cf2169a9cc11b07885005ce5dc55"
 
   url "https://github.com/Xpl0itU/WiiUDownloader/releases/download/v#{version}/WiiUDownloader-macOS-Universal.dmg"
   name "WiiUDownloader"
