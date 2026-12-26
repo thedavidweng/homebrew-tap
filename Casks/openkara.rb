@@ -1,9 +1,9 @@
 cask "openkara" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.29.1"
-  sha256 arm:   "caa74e8333446aa8ed08ac1e60da83db210cfadb78595f22f3c230911e027328",
-         intel: "4e29e56f80b749bfe76debdda7a2d2b85ec4fc95aca6bf575dba4daa15eb6775"
+  version "0.30.1"
+  sha256 arm:   "f8169ee83386d9e43924bff24661a2265974c59fae130ab3ab38b9982fd8ab3b",
+         intel: "d14e7cbcc03c27153274d78efc5772ab4e3d1efcfe0342f3f0aa0f3672a28044"
 
   url "https://github.com/thedavidweng/openkara/releases/download/v#{version}/openkara-#{version}-#{arch}.dmg"
   name "OpenKara"
