@@ -2,11 +2,11 @@ cask "flickr" do
   arch arm: "arm64", intel: "amd64"
   os macos: "darwin", linux: "linux"
 
-  version "0.3.8"
-  sha256 arm:          "d8efb0e01a0297309df8b03fd1b6796102e386c8314a7ee3fdf6f0e87ab27400",
-         intel:        "7d867d165a0b4cd69795f7104a0c34e9da9911ce28cbe07d44228580abf04803",
-         arm64_linux:  "022ad03dc34c2acb9359072d19b0b96d6d6f81c4ecf8d192334f6e2eaaab2743",
-         x86_64_linux: "32057aab56cb00c3249c41147180f11c1db37e0867ad8bdfe740bdacf9bf1bea"
+  version "0.3.10"
+  sha256 arm:          "d27e9fd33ebf7fb918cbcceafb2108f1a0efa9da3435b71e675e1ea8ee55e2f8",
+         intel:        "981d72bc08733c3fd18d17b4942407d9924cb3edb3011f5da00f331c4e47eb22",
+         arm64_linux:  "ee379353aa353230c8e0260be5c9bf9fd37e204ae14ea9f80f6bfe196a1997a7",
+         x86_64_linux: "0af05bb07e2462663e0917d5f2f3f0b78b4fa01d189e596a5771ccdf1194de96"
 
   url "https://github.com/thedavidweng/flickr-cli/releases/download/v#{version}/flickr_#{version}_#{os}_#{arch}.tar.gz"
   name "flickr"
