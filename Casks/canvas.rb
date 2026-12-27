@@ -2,11 +2,11 @@ cask "canvas" do
   arch arm: "arm64", intel: "amd64"
   os macos: "darwin", linux: "linux"
 
-  version "0.6.1"
-  sha256 arm:          "aa8379516f408b4d4c2007324c73b8ca33a7898972a94d03a5d44b6d331a9e65",
-         intel:        "03e78d2a8cf940f995ab9a393f706409a9ad7f2e5f6d7bf57303454fddede58a",
-         arm64_linux:  "590d88b2da6c52cf8fdaf4199936eb6fc3e51f5e6605ec92dc9b92de693e7ede",
-         x86_64_linux: "451bf001979628f2a387944d1b61419253a7b16e27c1c8e620b0f9fe12d15ce3"
+  version "0.6.2"
+  sha256 arm:          "69fae12df4edac6b2f991d51d39dcd6d642005e968bc336a4b13f6a3813ca466",
+         intel:        "d9a698a66840ce3f54d057a741355f2d6d2429eaadb8195f54288a2455ce315d",
+         arm64_linux:  "989a3bc035a8371883a5bc7db0c66d27d27132bdf41e65a7692880e3446451e5",
+         x86_64_linux: "467788dd3f4d526f74d5af183ac0cf47951182890bc866ee3ea032b3b2ee8d5b"
 
   url "https://github.com/thedavidweng/canvas-cli/releases/download/v#{version}/canvas_#{version}_#{os}_#{arch}.tar.gz"
   name "canvas"
