@@ -3,6 +3,8 @@ name: Update casks
 on:
   schedule:
     - cron: "23 */3 * * *"
+  pull_request:
+    paths: [".github/workflows/autobump.yml"]
   workflow_dispatch:
     inputs:
       casks:
@@ -13,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: update-casks
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('update-casks-pr-{0}', github.event.pull_request.number) || 'update-casks' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   bump:
@@ -26,11 +28,13 @@ jobs:
           persist-credentials: false
       - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
-          core: true
-          cask: true
+          # Current official tap files are required, not their Git history.
+          core: shallow
+          cask: shallow
       - name: Trust tap
         run: brew trust thedavidweng/tap
       - name: Configure Git
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.AUTOBUMP_PAT }}
         run: |
@@ -41,9 +45,12 @@ jobs:
           git config --global user.email "${id}+${GITHUB_REPOSITORY_OWNER}@users.noreply.github.com"
           gh auth setup-git
       - name: Check and update casks
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.AUTOBUMP_PAT }}
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.AUTOBUMP_PAT }}
+          # setup-homebrew has already refreshed both official tap snapshots.
+          HOMEBREW_NO_AUTO_UPDATE: "1"
           CASKS: ${{ inputs.casks }}
         run: |
           set -euo pipefail
@@ -57,3 +64,74 @@ jobs:
             args+=(--tap=thedavidweng/tap)
           fi
           brew bump "${args[@]}"
+      - name: Verify shallow tap setup and read-only native bump
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+        run: |
+          set -euo pipefail
+          for tap in homebrew/core homebrew/cask; do
+            tap_repo="$(brew --repo "$tap")"
+            test "$(git -C "$tap_repo" rev-parse --is-shallow-repository)" = true
+            test "$(git -C "$tap_repo" config --get protocol.allow)" = never
+          done
+          cd "$(brew --repo thedavidweng/tap)"
+          head_before="$(git rev-parse HEAD)"
+          test "$head_before" = "$GITHUB_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          # Exercise single-architecture DMG and macOS/Linux multi-architecture CLI.
+          for cask in apple-say qualtrics; do
+            (
+              file="Casks/$cask.rb"
+              expected="$RUNNER_TEMP/$cask.rb"
+              cp "$file" "$expected"
+              trap 'cp "$expected" "$file"' EXIT
+              version="$(sed -n 's/^  version "\([^"]*\)"$/\1/p' "$expected")"
+              [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+              qualified="thedavidweng/tap/$cask"
+              brew bump --casks --full-name "$qualified" | tee "$RUNNER_TEMP/$cask-livecheck.txt"
+              awk -v version="$version" '
+                $1 == "Latest" && $2 == "livecheck" && $3 == "version:" && $4 == version { found = 1 }
+                END { exit !found }
+              ' "$RUNNER_TEMP/$cask-livecheck.txt"
+              # Force a real checksum recalculation without depending on a historical release.
+              python3 - "$file" "$cask" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          path = pathlib.Path(sys.argv[1])
+          content = path.read_text()
+          content, versions = re.subn(r'^  version "[^"]+"$', '  version "0.0.0"', content, flags=re.M)
+          sequence = iter(range(1, 5))
+          content, checksums = re.subn(r'"[0-9a-f]{64}"', lambda _: f'"{next(sequence):064x}"', content)
+          assert versions == 1 and checksums == {"apple-say": 1, "qualtrics": 4}[sys.argv[2]]
+          path.write_text(content)
+          PY
+              brew bump-cask-pr --write-only --version "$version" "$qualified"
+              diff -u "$expected" "$file"
+              brew audit --cask --strict "$qualified"
+              brew style "$file"
+            )
+          done
+          test "$(git rev-parse HEAD)" = "$head_before"
+          git diff --exit-code
+          git diff --cached --exit-code
+
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          cache_save: false
+      - run: mise run gate
+      - run: git diff --exit-code
