@@ -2,11 +2,11 @@ cask "monarchmoney-cli" do
   arch arm: "arm64", intel: "x86_64"
   os macos: "darwin", linux: "linux"
 
-  version "0.14.1"
-  sha256 arm:          "28d0b5a77538ddee5321fac5cc317904d90fd7e25d6f854cdc1a2a5ea3b32c91",
-         intel:        "a4efff3cbdcce799be17554d7b3193435737cdaea1ca69c0c159cd8ed3366035",
-         arm64_linux:  "2af902bcf26dcc5b76f9e4979d7819e76e03d1f935feb64b9a56a392e487f286",
-         x86_64_linux: "e6d73fae0a2e629aaa0bd466297edba95859bcc9f71f088327d5494d7389e199"
+  version "0.14.2"
+  sha256 arm:          "47897d2fb566cedd8057da03c35bbd83f243de7d8fe148b101d5458298052dcd",
+         intel:        "c1c0c342d2187781d6229c526b3cadfb4faac50fdca0e2efd2e2005c239428e6",
+         arm64_linux:  "3283aa14c04cf9faef0a091d847848d42749cecfa085b4981a8cbd6bbceca97d",
+         x86_64_linux: "6f26b52aa92822949361a7a120d4f66fddf3a0917e913e7230ab97b0aeaee308"
 
   url "https://github.com/thedavidweng/monarchmoney-cli/releases/download/v#{version}/monarch_#{os}_#{arch}.tar.gz"
   name "monarchmoney-cli"
