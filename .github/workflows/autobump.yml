@@ -94,8 +94,9 @@ jobs:
               [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
               qualified="thedavidweng/tap/$cask"
               brew bump --casks --full-name "$qualified" | tee "$RUNNER_TEMP/$cask-livecheck.txt"
-              awk -v version="$version" '
-                $1 == "Latest" && $2 == "livecheck" && $3 == "version:" && $4 == version { found = 1 }
+              # An upstream release may be newer than the checked-in fixture.
+              awk '
+                $1 == "Latest" && $2 == "livecheck" && $3 == "version:" && $4 ~ /^[0-9]+\.[0-9]+\.[0-9]+$/ { found = 1 }
                 END { exit !found }
               ' "$RUNNER_TEMP/$cask-livecheck.txt"
               # Force a real checksum recalculation without depending on a historical release.
