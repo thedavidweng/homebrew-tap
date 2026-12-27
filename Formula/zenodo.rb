@@ -5,12 +5,13 @@
 class Zenodo < Formula
   desc "CLI for Zenodo deposits, files, and InvenioRDM API access"
   homepage "https://github.com/thedavidweng/zenodo-cli"
+  version "0.4.3"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.2/zenodo_0.4.2_darwin_amd64.tar.gz"
-      sha256 "d5ff061df0da554ff945c932586644dbb4f12cc87b1097f92578fd1fae5429ee"
+      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.3/zenodo_0.4.3_darwin_amd64.tar.gz"
+      sha256 "0ef9fbfdcb898cc2f56d444e520a39461edf9364ca41aa58faa8c8ab09d32c93"
 
       define_method(:install) do
         bin.install "zenodo"
@@ -18,8 +19,8 @@ class Zenodo < Formula
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.2/zenodo_0.4.2_darwin_arm64.tar.gz"
-      sha256 "b3be3caad9e4e385ce226ad7ee55baf21bee4c13ff7c91456986a986d31fb83c"
+      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.3/zenodo_0.4.3_darwin_arm64.tar.gz"
+      sha256 "1d16871d5c03370bbf48bb7d4a3ee3e8c1777f93871d634e2ae4aed0a34e685d"
 
       define_method(:install) do
         bin.install "zenodo"
@@ -30,16 +31,16 @@ class Zenodo < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.2/zenodo_0.4.2_linux_amd64.tar.gz"
-      sha256 "e18197a4bf9773f2b5291db83670ff20e1f3873d905e60bddfb958ae6aaf2845"
+      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.3/zenodo_0.4.3_linux_amd64.tar.gz"
+      sha256 "78e5ef32cbc1f9187d55d866831aff0b1be09bc2d7261266c024e1cf68c8fc2b"
       define_method(:install) do
         bin.install "zenodo"
         generate_completions_from_executable(bin/"zenodo", "completion")
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.2/zenodo_0.4.2_linux_arm64.tar.gz"
-      sha256 "240ca2f6260fa64791eeb20ac3aae3ed8bbf7ce762c47b91d5dcf95d07ec8e31"
+      url "https://github.com/thedavidweng/zenodo-cli/releases/download/v0.4.3/zenodo_0.4.3_linux_arm64.tar.gz"
+      sha256 "10f32fcc5f639ae4b5ac10ef88cd43a213b775fae017cce14a00c2eec0ff7d11"
       define_method(:install) do
         bin.install "zenodo"
         generate_completions_from_executable(bin/"zenodo", "completion")
