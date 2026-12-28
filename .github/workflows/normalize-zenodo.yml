@@ -4,25 +4,46 @@ on:
   push:
     branches: [main]
     paths: ["Formula/zenodo.rb"]
+  pull_request:
+    paths:
+      - ".github/workflows/normalize-zenodo.yml"
+      - "scripts/normalize_zenodo.py"
+      - "tests/test_normalize_zenodo.py"
+      - "Formula/zenodo.rb"
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: normalize-zenodo
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('normalize-zenodo-pr-{0}', github.event.pull_request.number) || 'normalize-zenodo' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   normalize:
+    if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
-          ref: main
-          persist-credentials: false
+          stable: true
+          core: false
+          cask: false
+          token: ''
+          brew-gh-api-token: ''
+      - name: Check out current main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git remote get-url origin)" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git checkout -B main refs/remotes/origin/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"
+          git diff --exit-code
+          git diff --cached --exit-code
+          brew --version
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -48,3 +69,73 @@ jobs:
           git add Formula/zenodo.rb
           git commit -m 'Normalize generated Zenodo formula'
           git push origin HEAD:main
+
+  verify-linux:
+    name: Verify Linux normalization
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
+        with:
+          stable: true
+          core: false
+          cask: false
+          token: ''
+          brew-gh-api-token: ''
+      - name: Verify the PR checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git remote get-url origin)" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          brew --version
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Test and normalize a local generated fixture
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest tests.test_normalize_zenodo
+          python - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          formula = pathlib.Path("Formula/zenodo.rb")
+          original = formula.read_text(encoding="utf-8")
+          version = re.search(r"/releases/download/v([^/]+)/", original).group(1)
+          expected = re.sub(r'^  version "[^"]+"\n', "", original, flags=re.M)
+          generated = expected.replace(
+              "class Zenodo < Formula\n",
+              f'class Zenodo < Formula\n  version "{version}"\n',
+              1,
+          )
+          assert generated != expected
+          try:
+              formula.write_text(generated, encoding="utf-8")
+              subprocess.run([sys.executable, "scripts/normalize_zenodo.py"], check=True)
+              assert formula.read_text(encoding="utf-8") == expected
+              subprocess.run([sys.executable, "scripts/normalize_zenodo.py"], check=True)
+              assert formula.read_text(encoding="utf-8") == expected
+              subprocess.run(["brew", "style", str(formula)], check=True)
+          finally:
+              formula.write_text(original, encoding="utf-8")
+          PY
+          git diff --exit-code
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          cache_save: false
+      - name: Repository gate
+        run: mise run gate
+      - name: Verify no tracked changes
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
