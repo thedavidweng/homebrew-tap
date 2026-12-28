@@ -1,6 +1,12 @@
 name: Normalize Zenodo formula
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/normalize-zenodo.yml"
+      - "scripts/normalize_zenodo.py"
+      - "tests/test_normalize_zenodo.py"
+      - "Formula/zenodo.rb"
   push:
     branches: [main]
     paths: ["Formula/zenodo.rb"]
@@ -9,30 +15,35 @@ on:
 permissions: {}
 
 concurrency:
-  group: normalize-zenodo
+  group: normalize-zenodo-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 
 jobs:
   normalize:
+    if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
-      - name: Test and normalize
+      - &normalize
+        name: Test and normalize
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest tests.test_normalize_zenodo
           python scripts/normalize_zenodo.py
-          brew style Formula/zenodo.rb
+          # Ubuntu runner images ship Homebrew outside PATH.
+          brew_home=/home/linuxbrew
+          "$brew_home/.linuxbrew/bin/brew" style Formula/zenodo.rb
       - name: Commit changes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,3 +59,16 @@ jobs:
           git add Formula/zenodo.rb
           git commit -m 'Normalize generated Zenodo formula'
           git push origin HEAD:main
+
+  verify:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - *python
+      - *normalize
