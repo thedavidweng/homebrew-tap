@@ -11,39 +11,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changed casks
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      any: ${{ steps.changed.outputs.any }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - &changed
+        name: Find changed casks
+        id: changed
+        run: |
+          # The first parent of the PR merge commit is the exact base tested.
+          git diff -z --name-only --diff-filter=ACMRT HEAD^1 HEAD -- 'Casks/*.rb' > "$RUNNER_TEMP/cask-files"
+          if [[ -s "$RUNNER_TEMP/cask-files" ]]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          fi
+
   cask-check:
     name: Cask checks
+    needs: changes
+    # Skip only a confirmed empty diff. A failed detector must block the check.
+    if: ${{ !cancelled() && needs.changes.outputs.any != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Find changed casks
-        id: changed
-        env:
-          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
-        run: |
-          git diff --name-only --diff-filter=ACMRT "origin/$BASE_REF...HEAD" -- 'Casks/*.rb' > /tmp/cask-files
-          cat /tmp/cask-files
-          if [[ -s /tmp/cask-files ]]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Require successful detection
+        if: needs.changes.result != 'success' || needs.changes.outputs.any != 'true'
+        run: exit 1
+      - *checkout
+      - *changed
+      - name: Require the same nonempty diff
+        run: test -s "$RUNNER_TEMP/cask-files"
       - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
-        if: steps.changed.outputs.any == 'true'
         with:
           core: true
           cask: true
       - name: Audit and style changed casks
-        if: steps.changed.outputs.any == 'true'
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          while IFS= read -r file; do
+          while IFS= read -r -d '' file; do
             token="${file#Casks/}"
             token="${token%.rb}"
             brew audit --cask --strict "thedavidweng/tap/$token"
@@ -52,4 +70,4 @@ jobs:
               brew fetch --cask --all-platforms "thedavidweng/tap/$token"
               brew install --cask --appdir="$RUNNER_TEMP/cask-apps" "thedavidweng/tap/$token"
             fi
-          done < /tmp/cask-files
+          done < "$RUNNER_TEMP/cask-files"
