@@ -52,8 +52,8 @@ jobs:
         run: test -s "$RUNNER_TEMP/cask-files"
       - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
         with:
-          core: true
-          cask: true
+          core: false
+          cask: false
       - name: Audit and style changed casks
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
