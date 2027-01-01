@@ -1,9 +1,9 @@
 cask "telegram-drive" do
   arch arm: "aarch64", intel: "x64"
 
-  version "4.7.2"
-  sha256 arm:   "9a8841f98c48cdbfde4f7b98eda1049f870626c00c0ed1bb7b7d3a453d3e15db",
-         intel: "833ac675991cbc86818fee8fdd85fe549f0db78c5586cdc88fece7f247ee489d"
+  version "5.0.0"
+  sha256 arm:   "48c4665a6da37c2866f4ac68deebbdb9719bcfafeb43b699a86eceb6effe51f0",
+         intel: "5fbfa340999ef132b899bb73c43a7dc1c367585c62524f1002046f124992256d"
 
   url "https://github.com/caamer20/Telegram-Drive/releases/download/v#{version}/Telegram.Drive_#{version}_#{arch}.dmg"
   name "Telegram Drive"
